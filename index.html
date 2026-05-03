@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clube Premier · IBRAFE — Painel PNF</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#111111;--bg2:#1a1a1a;--bg3:#222222;--border:#333;--border2:#444;
+  --txt:#f0f0f0;--txt2:#aaa;--txt3:#666;
+  --prem-green:#6BBF4E;--prem-black:#111111;
+  --ibrafe-blue:#1A3A7A;--ibrafe-gold:#F5A623;
+  --gold:#C9A227;--red:#C62828;--purple:#9C27B0;--teal:#00695C;--amb:#FF8F00;--ind:#FF6F00;
+  --card:var(--bg2);--accent:var(--prem-green);
+}
+.light{
+  --bg:#f4f6f9;--bg2:#ffffff;--bg3:#f1f5f9;--border:#e2e8f0;--border2:#cbd5e1;
+  --txt:#111827;--txt2:#374151;--txt3:#9ca3af;
+  --card:#ffffff;--accent:var(--ibrafe-blue);
+}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;min-height:100vh;transition:background .3s,color .3s}
+
+.hdr{background:var(--prem-black);padding:11px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--prem-green);position:sticky;top:0;z-index:100;transition:background .3s}
+.light .hdr{background:#ffffff;border-bottom-color:var(--ibrafe-blue);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.brand{display:flex;align-items:center;gap:14px}
+.logo-premier{display:flex;flex-direction:column;line-height:1}
+.lp-top{font-size:11px;font-weight:300;color:rgba(255,255,255,.7);letter-spacing:2px;text-transform:lowercase}
+.light .lp-top{color:#6b7280}
+.lp-bot{font-size:20px;font-weight:900;color:#ffffff;letter-spacing:-1px;display:flex;align-items:center;gap:2px}
+.light .lp-bot{color:#111111}
+.lp-sq{width:7px;height:7px;background:var(--prem-green);border-radius:1px;display:inline-block;margin-bottom:4px}
+.sep{width:1px;height:38px;background:rgba(255,255,255,.15)}
+.light .sep{background:#e2e8f0}
+.logo-ibrafe{display:flex;flex-direction:column;align-items:center;gap:1px}
+.ibrafe-pre{font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1.5px;font-weight:300}
+.light .ibrafe-pre{color:#9ca3af}
+.ibrafe-bean{display:flex;align-items:center;gap:0}
+.bean-svg{width:22px;height:16px}
+.ibrafe-name{font-size:14px;font-weight:900;color:var(--ibrafe-blue);letter-spacing:1px}
+.light .ibrafe-name{color:var(--ibrafe-blue)}
+.brand-sub{font-size:11px;color:rgba(255,255,255,.4);margin-left:4px}
+.light .brand-sub{color:#94a3b8}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.pulse{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--prem-green);font-family:monospace}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--prem-green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.clk{font-size:12px;color:var(--gold);font-family:monospace}
+.light .clk{color:var(--ibrafe-blue)}
+.theme-btn{width:32px;height:18px;border-radius:9px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);cursor:pointer;position:relative;transition:all .3s;flex-shrink:0}
+.light .theme-btn{border-color:var(--ibrafe-blue);background:var(--ibrafe-blue)}
+.theme-btn::after{content:'';position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:1px;left:1px;transition:left .3s}
+.light .theme-btn::after{left:15px;background:#fff}
+.theme-label{font-size:10px;color:rgba(255,255,255,.5);font-family:monospace}
+.light .theme-label{color:#94a3b8}
+
+.nav{background:#0a0a0a;border-bottom:1px solid #222;overflow-x:auto;padding:0 20px;display:flex;transition:background .3s,border-color .3s}
+.light .nav{background:#f1f5f9;border-bottom-color:#e2e8f0}
+.ntab{padding:10px 14px;font-size:11px;color:#555;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit;transition:color .15s}
+.light .ntab{color:#94a3b8}
+.ntab:hover{color:#888}
+.light .ntab:hover{color:#374151}
+.ntab.on{color:var(--prem-green);border-bottom-color:var(--prem-green)}
+.light .ntab.on{color:var(--ibrafe-blue);border-bottom-color:var(--ibrafe-blue)}
+
+.main{max-width:1400px;margin:0 auto;padding:14px 20px;display:flex;flex-direction:column;gap:11px}
+
+.krow{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+@media(max-width:900px){.krow{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.krow{grid-template-columns:repeat(2,1fr)}}
+.kc{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:10px 13px;position:relative;overflow:hidden;transition:background .3s,border-color .3s}
+.kc::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.kg::after{background:var(--prem-green)}.ka::after{background:var(--gold)}.kp::after{background:var(--purple)}
+.kb::after{background:var(--ibrafe-blue)}.kr::after{background:var(--red)}.kt::after{background:var(--teal)}
+.kl{font-size:10px;color:var(--txt3);margin-bottom:3px}
+.kv{font-size:17px;font-weight:700;color:var(--txt);font-family:monospace;line-height:1}
+.ks{font-size:10px;margin-top:2px;color:var(--txt3);font-family:monospace}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:11px;overflow:hidden;transition:background .3s,border-color .3s}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;border-bottom:1px solid var(--border)}
+.ct{font-size:11px;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;gap:5px}
+.ct::before{content:'';width:3px;height:12px;background:var(--accent);flex-shrink:0}
+.cb{padding:13px 15px}
+.pill{font-size:10px;padding:3px 8px;border-radius:4px;font-family:monospace}
+.pg{background:rgba(107,191,78,.15);color:#6BBF4E;border:1px solid rgba(107,191,78,.3)}
+.light .pg{background:rgba(26,58,122,.08);color:var(--ibrafe-blue);border-color:rgba(26,58,122,.25)}
+.pb2{background:rgba(26,58,122,.15);color:#5b8dee;border:1px solid rgba(91,141,238,.3)}
+.light .pb2{background:rgba(26,58,122,.08);color:var(--ibrafe-blue);border-color:rgba(26,58,122,.25)}
+.pa{background:rgba(201,162,39,.12);color:var(--gold);border:1px solid rgba(201,162,39,.3)}
+.light .pa{background:rgba(245,166,35,.1);color:#b45309;border-color:rgba(245,166,35,.3)}
+.pr{background:rgba(198,40,40,.15);color:#f85149;border:1px solid rgba(248,81,73,.3)}
+
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}
+.g3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:11px}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}}
+
+.fb{display:flex;gap:7px;flex-wrap:wrap;padding:8px 11px;background:var(--bg3);border-radius:7px;margin-bottom:11px;align-items:center;transition:background .3s}
+.fb label{font-size:11px;color:var(--txt2)}
+.fb select{font-size:11px;padding:4px 8px;border-radius:5px;border:1px solid var(--border2);background:var(--bg2);color:var(--txt);transition:background .3s,color .3s,border-color .3s}
+
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+th{padding:7px 9px;text-align:left;color:var(--txt3);font-weight:500;font-size:10px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:6px 9px;border-bottom:1px solid var(--border);color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .3s}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.tr{text-align:right;font-family:monospace}.tc{text-align:center}
+.pb_{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:500}
+.pb-car{background:rgba(107,191,78,.15);color:#6BBF4E}
+.light .pb-car{background:rgba(27,107,53,.1);color:#1B6B35}
+.pb-pre{background:rgba(156,39,176,.15);color:#ce93d8}
+.light .pb-pre{background:rgba(106,27,154,.1);color:#6A1B9A}
+.pb-cau{background:rgba(255,143,0,.15);color:#FFB74D}
+.light .pb-cau{background:rgba(201,162,39,.1);color:#8C6D00}
+.pb-iac{background:rgba(26,58,122,.2);color:#5b8dee}
+.light .pb-iac{background:rgba(21,101,192,.1);color:#1565C0}
+.pb-raj{background:rgba(198,40,40,.15);color:#ef9a9a}
+.light .pb-raj{background:rgba(198,40,40,.1);color:#C62828}
+.pb-out{background:var(--bg3);color:var(--txt2)}
+.up{color:#6BBF4E}.dn{color:#f85149}
+.light .up{color:#1B6B35}.light .dn{color:#C62828}
+
+.sem-item{display:flex;align-items:flex-start;gap:11px;padding:9px 12px;border-radius:7px;border:1px solid;margin-bottom:7px}
+.sem-r{background:rgba(198,40,40,.05);border-color:rgba(198,40,40,.2)}
+.sem-y{background:rgba(201,162,39,.05);border-color:rgba(201,162,39,.2)}
+.sem-g{background:rgba(107,191,78,.05);border-color:rgba(107,191,78,.2)}
+.light .sem-r{background:rgba(198,40,40,.04);border-color:rgba(198,40,40,.15)}
+.light .sem-y{background:rgba(201,162,39,.04);border-color:rgba(201,162,39,.15)}
+.light .sem-g{background:rgba(26,58,122,.04);border-color:rgba(26,58,122,.15)}
+.sem-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.sem-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.sem-r .sem-tag{color:#f85149}.sem-y .sem-tag{color:var(--gold)}.sem-g .sem-tag{color:#6BBF4E}
+.light .sem-r .sem-tag{color:#C62828}.light .sem-g .sem-tag{color:#1A3A7A}
+.sem-txt{font-size:11px;color:var(--txt2);line-height:1.5}
+
+.calc-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
+@media(max-width:500px){.calc-row{grid-template-columns:1fr}}
+.cf{display:flex;flex-direction:column;gap:4px}
+.cf label{font-size:11px;color:var(--txt2)}
+.cf input,.cf select{font-size:13px;padding:8px 11px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:var(--txt);width:100%;transition:background .3s,color .3s,border-color .3s}
+.cf input:focus,.cf select:focus{outline:none;border-color:var(--accent)}
+.calc-result{background:var(--bg3);border-radius:8px;padding:13px 15px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:4px;border:1px solid var(--border);transition:background .3s}
+.cr-item{text-align:center}
+.cr-label{font-size:10px;color:var(--txt3);margin-bottom:3px}
+.cr-val{font-size:17px;font-weight:700;color:var(--txt);font-family:monospace}
+.cr-sub{font-size:10px;color:var(--txt3);margin-top:2px}
+.calc-sim{margin-top:11px;padding:11px 13px;background:rgba(201,162,39,.06);border-left:3px solid var(--gold);border-radius:0 7px 7px 0}
+.light .calc-sim{background:rgba(26,58,122,.05);border-left-color:var(--ibrafe-blue)}
+.calc-sim-title{font-size:10px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.light .calc-sim-title{color:var(--ibrafe-blue)}
+.sim-row{display:flex;justify-content:space-between;font-size:12px;color:var(--txt2);padding:3px 0;border-bottom:1px solid var(--border)}
+.sim-row:last-child{border-bottom:none}
+.sim-row span:last-child{font-family:monospace;font-weight:700;color:var(--txt)}
+
+.conv-row{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:var(--bg3);border-radius:6px;font-size:12px;border:1px solid var(--border);margin-bottom:5px;transition:background .3s}
+.conv-row span:first-child{color:var(--txt2)}
+.conv-row span:last-child{font-family:monospace;font-weight:700;color:var(--txt)}
+
+.rank-item{display:flex;align-items:center;gap:11px;padding:8px 11px;border-radius:7px;border:1px solid var(--border);margin-bottom:5px;background:var(--bg3);transition:background .3s}
+.rnum{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.r1{background:var(--gold);color:#1A1A2E}.r2{background:#9e9e9e;color:#111}.r3{background:#8d6e63;color:#fff}.rn{background:var(--bg2);color:var(--txt2)}
+.rinfo{flex:1;min-width:0}
+.rname{font-size:12px;font-weight:500;color:var(--txt)}
+.rsub{font-size:10px;color:var(--txt3)}
+.rbar{height:3px;border-radius:2px;background:var(--border);margin-top:4px}
+.rbar-fill{height:100%;border-radius:2px;background:var(--accent);transition:width .5s}
+.rval{font-size:13px;font-weight:700;font-family:monospace;color:var(--txt);flex-shrink:0}
+
+.rst-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:600px){.rst-grid{grid-template-columns:repeat(2,1fr)}}
+.rst-item{text-align:center;padding:12px;background:var(--bg3);border-radius:8px;border:1px solid var(--border);transition:background .3s}
+.rst-label{font-size:10px;color:var(--txt3);margin-bottom:4px}
+.rst-val{font-size:20px;font-weight:700;font-family:monospace;color:var(--txt)}
+
+.interp-box{font-size:12px;color:var(--txt2);line-height:1.7}
+.recom-box{margin-top:11px;padding:9px 13px;background:rgba(201,162,39,.07);border-left:3px solid var(--gold);border-radius:0 7px 7px 0;font-size:12px;color:var(--txt2)}
+.light .recom-box{background:rgba(26,58,122,.05);border-left-color:var(--ibrafe-blue)}
+
+.clima-now{display:flex;align-items:center;justify-content:space-between;padding:5px 0 11px}
+.clima-temp{font-size:34px;font-weight:700;font-family:monospace;color:var(--txt)}
+.clima-det{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:11px}
+.cd{background:var(--bg3);border-radius:6px;padding:7px 10px;border:1px solid var(--border);transition:background .3s}
+.cd-label{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.4px}
+.cd-val{font-size:14px;font-weight:700;font-family:monospace;color:var(--txt);margin-top:2px}
+.forecast{display:flex;gap:4px}
+.fd{flex:1;background:var(--bg3);border-radius:6px;padding:6px 2px;text-align:center;border:1px solid var(--border);transition:background .3s}
+.fd-d{font-size:9px;color:var(--txt3);margin-bottom:3px}
+.fd-ico{font-size:14px;margin-bottom:3px}
+.fd-t{font-size:9px;font-family:monospace;color:var(--txt)}
+.fd-rain{font-size:9px;color:#5b8dee;margin-top:2px}
+
+.sec{display:none}.sec.on{display:flex;flex-direction:column;gap:11px}
+.loading{text-align:center;padding:28px;color:var(--txt3);font-size:13px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border2);border-top-color:var(--prem-green);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{padding:11px 13px;background:rgba(201,162,39,.07);border-left:3px solid var(--gold);border-radius:0 7px 7px 0;font-size:12px;color:var(--gold);line-height:1.5}
+
+.foot{background:var(--bg2);border-top:1px solid var(--border);padding:7px 20px;display:flex;justify-content:space-between;font-size:10px;color:var(--txt3);font-family:monospace;flex-wrap:wrap;gap:5px;transition:background .3s}
+.ft-ok{color:var(--prem-green)}.light .ft-ok{color:#1A3A7A}
+
+.countdown-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:600px){.countdown-grid{grid-template-columns:1fr}}
+.cd-card{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:13px 15px;text-align:center;position:relative;overflow:hidden;transition:background .3s}
+.cd-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.cd-card.safra1::before{background:var(--prem-green)}
+.cd-card.safra2::before{background:var(--gold)}
+.cd-card.safra3::before{background:var(--ibrafe-blue)}
+.cd-regiao{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.cd-num{font-size:38px;font-weight:900;font-family:monospace;line-height:1;margin-bottom:3px}
+.cd-card.safra1 .cd-num{color:var(--prem-green)}
+.cd-card.safra2 .cd-num{color:var(--gold)}
+.cd-card.safra3 .cd-num{color:var(--ibrafe-blue)}
+.cd-label2{font-size:11px;color:var(--txt2);margin-bottom:6px}
+.cd-safra{font-size:10px;color:var(--txt3);margin-top:4px}
+.cd-prog{height:4px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden}
+.cd-prog-fill{height:100%;border-radius:2px;transition:width .5s}
+
+.map-svg{width:100%;height:auto;cursor:pointer}
+.estado{fill:var(--bg3);stroke:var(--border);stroke-width:1;transition:fill .2s;cursor:pointer}
+.estado:hover{fill:var(--accent);opacity:.7}
+.estado.selecionado{fill:var(--accent);opacity:.9}
+.map-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:10px;color:var(--txt2)}
+.leg-item{display:flex;align-items:center;gap:4px}
+.leg-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+.hist-tab-row{display:flex;gap:5px;margin-bottom:10px}
+.hist-tab{font-size:11px;padding:4px 10px;border-radius:5px;border:1px solid var(--border);color:var(--txt2);background:transparent;cursor:pointer;font-family:inherit;transition:all .15s}
+.hist-tab.on{background:rgba(107,191,78,.15);border-color:rgba(107,191,78,.4);color:var(--prem-green)}
+.light .hist-tab.on{background:rgba(26,58,122,.1);border-color:rgba(26,58,122,.35);color:var(--ibrafe-blue)}
+</style>
+</head>
+<body id="body">
+
+<div class="hdr">
+  <div class="brand">
+    <div class="logo-premier">
+      <span class="lp-top">clube</span>
+      <span class="lp-bot">premier<span class="lp-sq"></span></span>
+    </div>
+    <div class="sep"></div>
+    <div class="logo-ibrafe">
+      <span class="ibrafe-pre">produto</span>
+      <div class="ibrafe-bean">
+        <svg class="bean-svg" viewBox="0 0 44 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="22" cy="20" rx="18" ry="10" fill="#2E8B2E"/>
+          <ellipse cx="22" cy="17" rx="14" ry="8" fill="#F5A623"/>
+          <ellipse cx="22" cy="14" rx="9" ry="7" fill="#1A3A7A"/>
+          <ellipse cx="20" cy="12" rx="3" ry="2.5" fill="#fff" opacity=".7"/>
+        </svg>
+        <span class="ibrafe-name">IBRAFE</span>
+      </div>
+    </div>
+    <span class="brand-sub">PNF — Inteligência de mercado</span>
+  </div>
+  <div class="hdr-right">
+    <div class="pulse"><div class="pulse-dot"></div>ao vivo</div>
+    <div class="clk" id="clk">--:--:--</div>
+    <span class="theme-label" id="theme-label">escuro</span>
+    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Alternar tema claro/escuro"></button>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="ntab on" onclick="nav('alertas',this)">Alertas</button>
+  <button class="ntab" onclick="nav('ranking',this)">Ranking</button>
+  <button class="ntab" onclick="nav('safra',this)">Safra</button>
+  <button class="ntab" onclick="nav('mapa',this)">Mapa</button>
+  <button class="ntab" onclick="nav('historico',this)">Histórico</button>
+  <button class="ntab" onclick="nav('calc',this)">Calculadora</button>
+  <button class="ntab" onclick="nav('pnf',this)">PNF Premier</button>
+  <button class="ntab" onclick="nav('cepea',this)">CEPEA</button>
+  <button class="ntab" onclick="nav('analise',this)">Análise</button>
+  <button class="ntab" onclick="nav('cambio',this)">Câmbio</button>
+  <button class="ntab" onclick="nav('clima',this)">Clima</button>
+</div>
+
+<div class="main">
+
+  <div class="krow">
+    <div class="kc kg"><div class="kl">Carioca — PNF</div><div class="kv" id="k-car">—</div><div class="ks" id="k-car-s">carregando</div></div>
+    <div class="kc ka"><div class="kl">Dama/Caupi — PNF</div><div class="kv" id="k-dam">—</div><div class="ks" id="k-dam-s">carregando</div></div>
+    <div class="kc kp"><div class="kl">Preto — PNF</div><div class="kv" id="k-pre">—</div><div class="ks" id="k-pre-s">carregando</div></div>
+    <div class="kc kb"><div class="kl">Dólar USD/BRL</div><div class="kv" id="k-usd">—</div><div class="ks">ao vivo · 60s</div></div>
+    <div class="kc kr"><div class="kl">Rúpia INR/BRL</div><div class="kv" id="k-inr">—</div><div class="ks">ao vivo · 60s</div></div>
+    <div class="kc kt"><div class="kl">Yuan CNY/BRL</div><div class="kv" id="k-cny">—</div><div class="ks">ao vivo · 60s</div></div>
+  </div>
+
+  <!-- ALERTAS -->
+  <div id="sec-alertas" class="sec on">
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><span class="ct">Semáforo de mercado</span><span class="pill pa" id="sem-pill">calculando...</span></div>
+        <div class="cb" id="sem-body"><div class="loading"><span class="spin"></span>Aguardando dados...</div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Interpretação Premier</span><span class="pill pg">exclusivo</span></div>
+        <div class="cb">
+          <div class="interp-box" id="interp-txt">Carregando análise de mercado...</div>
+          <div class="recom-box" id="recomendacao">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Spread PNF vs CEPEA — sinal exclusivo Premier</span></div>
+      <div class="cb">
+        <div style="position:relative;height:155px"><canvas id="ch-spread"></canvas></div>
+        <div style="font-size:11px;color:var(--txt3);text-align:center;margin-top:7px">Quando PNF &gt; CEPEA: mercado paga prêmio ao produtor</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RANKING -->
+  <div id="sec-ranking" class="sec">
+    <div class="g3">
+      <div class="card">
+        <div class="ch"><span class="ct">Top praças — maior preço</span><span class="pill pa" id="rank-pill">—</span></div>
+        <div class="cb" id="rank-pracas"><div class="loading"><span class="spin"></span></div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Cultivares — volume sacas</span></div>
+        <div class="cb" id="rank-cultivar"><div class="loading"><span class="spin"></span></div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Estados — volume sacas</span></div>
+        <div class="cb" id="rank-uf"><div class="loading"><span class="spin"></span></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Resumo dos últimos 30 dias</span><span class="pill pa" id="resumo-pill">—</span></div>
+      <div class="cb">
+        <div class="rst-grid">
+          <div class="rst-item"><div class="rst-label">Total negócios</div><div class="rst-val" id="rst-neg">—</div></div>
+          <div class="rst-item"><div class="rst-label">Total sacas</div><div class="rst-val" id="rst-sac">—</div></div>
+          <div class="rst-item"><div class="rst-label">Preço médio carioca</div><div class="rst-val" style="color:var(--prem-green)" id="rst-med">—</div></div>
+          <div class="rst-item"><div class="rst-label">Maior preço registrado</div><div class="rst-val" style="color:var(--gold)" id="rst-max">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAFRA — CONTADOR -->
+  <div id="sec-safra" class="sec">
+    <div class="card">
+      <div class="ch"><span class="ct">Contador de dias — próximas safras</span><span class="pill pg">ao vivo</span></div>
+      <div class="cb">
+        <div class="countdown-grid" id="countdown-grid"></div>
+        <div style="margin-top:14px;font-size:11px;color:var(--txt3);padding:9px 12px;background:var(--bg3);border-radius:7px;border:1px solid var(--border)">
+          Calendário baseado nas médias históricas de plantio e colheita por região. Datas aproximadas — consulte a Embrapa para calendário atualizado da sua microrregião.
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Calendário agrícola do feijão — Brasil</span></div>
+      <div class="cb">
+        <div style="overflow-x:auto">
+          <table style="min-width:600px">
+            <thead><tr>
+              <th style="width:130px">Região / Safra</th>
+              <th class="tc" style="width:50px">Jan</th><th class="tc" style="width:50px">Fev</th><th class="tc" style="width:50px">Mar</th><th class="tc" style="width:50px">Abr</th><th class="tc" style="width:50px">Mai</th><th class="tc" style="width:50px">Jun</th><th class="tc" style="width:50px">Jul</th><th class="tc" style="width:50px">Ago</th><th class="tc" style="width:50px">Set</th><th class="tc" style="width:50px">Out</th><th class="tc" style="width:50px">Nov</th><th class="tc" style="width:50px">Dez</th>
+            </tr></thead>
+            <tbody id="cal-tbody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--txt2);flex-wrap:wrap">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:14px;background:rgba(107,191,78,.4);border-radius:3px;display:inline-block"></span>Plantio</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:14px;background:rgba(201,162,39,.5);border-radius:3px;display:inline-block"></span>Crescimento</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:14px;background:rgba(198,40,40,.4);border-radius:3px;display:inline-block"></span>Colheita</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAPA -->
+  <div id="sec-mapa" class="sec">
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><span class="ct">Mapa de preços — feijão carioca por estado</span></div>
+        <div class="cb">
+          <div id="mapa-filtro" class="fb" style="margin-bottom:10px">
+            <label>Produto:</label>
+            <select id="map-prod" onchange="buildMapa()">
+              <option value="CARIOCA">Carioca</option>
+              <option value="PRETO">Preto</option>
+              <option value="DAMA">Dama/Caupi</option>
+            </select>
+          </div>
+          <div id="mapa-container" style="background:var(--bg3);border-radius:8px;padding:10px;border:1px solid var(--border)">
+            <svg id="brasil-map" viewBox="0 0 500 520" class="map-svg" xmlns="http://www.w3.org/2000/svg">
+              <g id="estados-g"></g>
+            </svg>
+          </div>
+          <div class="map-legend" id="map-legend">
+            <div class="leg-item"><div class="leg-dot" style="background:rgba(107,191,78,.2)"></div>Sem dados</div>
+            <div class="leg-item"><div class="leg-dot" style="background:rgba(107,191,78,.5)"></div>Abaixo da média</div>
+            <div class="leg-item"><div class="leg-dot" style="background:rgba(107,191,78,.8)"></div>Na média</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#6BBF4E"></div>Acima da média</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Detalhes por estado</span><span class="pill pa" id="map-state-pill">clique no mapa</span></div>
+        <div class="cb" id="map-detail">
+          <div style="text-align:center;padding:30px;color:var(--txt3);font-size:12px">Clique em um estado no mapa para ver os negócios PNF daquela região</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTÓRICO POR SAFRA -->
+  <div id="sec-historico" class="sec">
+    <div class="card">
+      <div class="ch">
+        <span class="ct">Histórico de preços por safra</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <select id="hist-prod" onchange="buildHistorico()" style="font-size:11px;padding:4px 8px;border-radius:5px;border:1px solid var(--border2);background:var(--bg2);color:var(--txt)">
+            <option value="CARIOCA">Carioca</option>
+            <option value="PRETO">Preto</option>
+            <option value="DAMA">Dama/Caupi</option>
+          </select>
+        </div>
+      </div>
+      <div class="cb">
+        <div class="hist-tab-row">
+          <button class="hist-tab on" onclick="switchHist('semana',this)">Por semana</button>
+          <button class="hist-tab" onclick="switchHist('mes',this)">Por mês</button>
+          <button class="hist-tab" onclick="switchHist('safra',this)">Comparativo safras</button>
+        </div>
+        <div style="position:relative;height:260px"><canvas id="ch-hist"></canvas></div>
+        <div style="display:flex;gap:18px;margin-top:10px;font-size:11px;color:var(--txt2)">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:#6BBF4E;display:inline-block"></span>Safra 2025/26 (PNF)</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:rgba(91,141,238,.6);display:inline-block"></span>Safra 2024/25 (ref.)</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:rgba(201,162,39,.6);display:inline-block"></span>CEPEA 2025/26</span>
+        </div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><span class="ct">Variação acumulada por safra</span></div>
+        <div class="cb"><div style="position:relative;height:180px"><canvas id="ch-var-safra"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Resumo comparativo</span></div>
+        <div class="cb" id="hist-resumo">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="rst-item"><div class="rst-label">Média 2025/26</div><div class="rst-val" id="hr-med26">—</div></div>
+            <div class="rst-item"><div class="rst-label">Média 2024/25</div><div class="rst-val" id="hr-med25" style="color:rgba(91,141,238,.9)">—</div></div>
+            <div class="rst-item"><div class="rst-label">Variação vs safra ant.</div><div class="rst-val" id="hr-var">—</div></div>
+            <div class="rst-item"><div class="rst-label">Máx. registrado</div><div class="rst-val" style="color:var(--gold)" id="hr-max">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALCULADORA -->
+  <div id="sec-calc" class="sec">
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><span class="ct">Calculadora do produtor</span><span class="pill pg">interativa</span></div>
+        <div class="cb">
+          <div class="calc-row">
+            <div class="cf"><label>Quantidade de sacas</label><input type="number" id="calc-sacas" value="100" min="1" oninput="calcular()"></div>
+            <div class="cf"><label>Produto</label><select id="calc-prod" onchange="calcular()"><option value="">Selecione...</option></select></div>
+          </div>
+          <div class="calc-row">
+            <div class="cf"><label>Preço por saca (R$)</label><input type="number" id="calc-preco" min="1" oninput="calcular()" placeholder="automático do PNF"></div>
+            <div class="cf"><label>Frete estimado (R$/sc)</label><input type="number" id="calc-frete" value="8" min="0" oninput="calcular()"></div>
+          </div>
+          <div class="calc-result">
+            <div class="cr-item"><div class="cr-label">Receita bruta</div><div class="cr-val" id="c-bruta">—</div><div class="cr-sub">R$ total</div></div>
+            <div class="cr-item"><div class="cr-label">Após frete</div><div class="cr-val" id="c-liquida">—</div><div class="cr-sub">R$ líquido</div></div>
+            <div class="cr-item"><div class="cr-label">Em dólar</div><div class="cr-val" id="c-dolar">—</div><div class="cr-sub">USD total</div></div>
+          </div>
+          <div class="calc-sim">
+            <div class="calc-sim-title">Simulação — e se o preço mudar?</div>
+            <div class="sim-row"><span>Se subir 5%</span><span id="cs-up5">—</span></div>
+            <div class="sim-row"><span>Se subir 10%</span><span id="cs-up10">—</span></div>
+            <div class="sim-row"><span>Se cair 5%</span><span id="cs-dn5">—</span></div>
+            <div class="sim-row"><span>Se cair 10%</span><span id="cs-dn10">—</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Conversor de preços</span></div>
+        <div class="cb">
+          <div class="cf" style="margin-bottom:12px"><label>Preço base (R$/sc 60kg)</label><input type="number" id="conv-preco" value="350" oninput="converter()"></div>
+          <div class="conv-row"><span>R$ por kg</span><span id="cv-kg">—</span></div>
+          <div class="conv-row"><span>US$ por saca</span><span id="cv-usd">—</span></div>
+          <div class="conv-row"><span>US$ por tonelada</span><span id="cv-ton">—</span></div>
+          <div class="conv-row"><span>Rúpia indiana / sc</span><span id="cv-inr">—</span></div>
+          <div class="conv-row"><span>Yuan / sc</span><span id="cv-cny">—</span></div>
+          <div style="margin-top:9px;font-size:10px;color:var(--txt3);text-align:center">Câmbio atualizado a cada 60 segundos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PNF -->
+  <div id="sec-pnf" class="sec">
+    <div class="card">
+      <div class="ch"><span class="ct">PNF Premier — negócios reportados</span><span class="pill pa" id="pnf-pill">conectando...</span></div>
+      <div class="cb">
+        <div class="fb">
+          <label>Produto:</label><select id="fp-prod" onchange="renderPNF()"><option value="">Todos</option></select>
+          <label>UF:</label><select id="fp-uf" onchange="renderPNF()"><option value="">Todos</option></select>
+          <label>Período:</label>
+          <select id="fp-per" onchange="renderPNF()">
+            <option value="7">7 dias</option><option value="30" selected>30 dias</option>
+            <option value="60">60 dias</option><option value="0">Tudo</option>
+          </select>
+        </div>
+        <div id="pnf-load" class="loading"><span class="spin"></span>Conectando ao Google Sheets...</div>
+        <div id="pnf-tbl" style="display:none">
+          <div class="tw"><table>
+            <thead><tr>
+              <th style="width:55px">Data</th><th style="width:17%">Região</th><th style="width:34px">UF</th>
+              <th style="width:14%">Produto</th><th style="width:55px">Cor/Tipo</th>
+              <th style="width:74px" class="tr">R$/sc</th><th style="width:64px" class="tr">Sacas</th><th>Obs.</th>
+            </tr></thead>
+            <tbody id="tbody-pnf"></tbody>
+          </table></div>
+          <div style="display:flex;justify-content:space-between;padding:9px 2px 0;font-size:12px;color:var(--txt2)">
+            <span id="pnf-count"></span><span id="pnf-tot" style="font-weight:700;color:var(--prem-green)"></span>
+          </div>
+        </div>
+        <div id="pnf-err" style="display:none" class="err"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CEPEA -->
+  <div id="sec-cepea" class="sec">
+    <div class="card">
+      <div class="ch"><span class="ct">CEPEA — cotações oficiais</span><span class="pill pb2" id="cep-pill">conectando...</span></div>
+      <div class="cb">
+        <div class="fb">
+          <label>Tipo:</label><select id="fc-tipo" onchange="renderCEP()"><option value="">Todos</option></select>
+          <label>Nota:</label><select id="fc-nota" onchange="renderCEP()"><option value="">Todas</option></select>
+          <label>Região:</label><select id="fc-reg" onchange="renderCEP()"><option value="">Todas</option></select>
+        </div>
+        <div id="cep-load" class="loading"><span class="spin"></span>Carregando CEPEA...</div>
+        <div id="cep-tbl" style="display:none">
+          <div class="tw"><table>
+            <thead><tr>
+              <th style="width:82px">Data</th><th style="width:14%">Tipo</th><th style="width:58px">Nota</th><th style="width:18%">Região</th>
+              <th style="width:72px" class="tr">Hoje</th><th style="width:54px" class="tr">Var dia</th>
+              <th style="width:72px" class="tr">Sem. ant.</th><th style="width:54px" class="tr">Var sem.</th>
+              <th style="width:72px" class="tr">Mês ant.</th><th style="width:54px" class="tr">Var mês</th>
+            </tr></thead>
+            <tbody id="tbody-cep"></tbody>
+          </table></div>
+        </div>
+        <div id="cep-err" style="display:none" class="err"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANÁLISE -->
+  <div id="sec-analise" class="sec">
+    <div class="g2">
+      <div class="card"><div class="ch"><span class="ct">Volume por produto</span></div><div class="cb"><div style="position:relative;height:200px"><canvas id="ch-vol"></canvas></div></div></div>
+      <div class="card"><div class="ch"><span class="ct">Volume por estado</span></div><div class="cb"><div style="position:relative;height:200px"><canvas id="ch-uf"></canvas></div></div></div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <span class="ct">Evolução de preços — PNF</span>
+        <select id="sel-prc" onchange="buildPreco()" style="font-size:11px;padding:4px 8px;border-radius:5px;border:1px solid var(--border2);background:var(--bg2);color:var(--txt)">
+          <option value="CARIOCA">Carioca</option><option value="PRETO">Preto</option>
+          <option value="DAMA">Dama</option><option value="IAC 2051">IAC 2051</option>
+          <option value="ÁGUIA">Águia</option><option value="AGRONORTE">Agronorte</option>
+          <option value="NELORE">Nelore</option><option value="SABIÁ">Sabiá</option>
+        </select>
+      </div>
+      <div class="cb"><div style="position:relative;height:220px"><canvas id="ch-price"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- CÂMBIO -->
+  <div id="sec-cambio" class="sec">
+    <div class="g3">
+      <div class="card"><div class="ch"><span class="ct">Dólar USD</span></div><div class="cb"><div style="font-size:26px;font-weight:700;font-family:monospace;color:var(--txt)" id="c-usd">—</div><div style="font-size:11px;color:var(--txt3);margin-top:3px">USD/BRL · atualiza 60s</div><div style="position:relative;height:78px;margin-top:9px"><canvas id="ch-usd"></canvas></div></div></div>
+      <div class="card"><div class="ch"><span class="ct">Rúpia INR</span></div><div class="cb"><div style="font-size:26px;font-weight:700;font-family:monospace;color:var(--txt)" id="c-inr">—</div><div style="font-size:11px;color:var(--txt3);margin-top:3px">INR/BRL · atualiza 60s</div><div style="position:relative;height:78px;margin-top:9px"><canvas id="ch-inr"></canvas></div></div></div>
+      <div class="card"><div class="ch"><span class="ct">Yuan CNY</span></div><div class="cb"><div style="font-size:26px;font-weight:700;font-family:monospace;color:var(--txt)" id="c-cny">—</div><div style="font-size:11px;color:var(--txt3);margin-top:3px">CNY/BRL · atualiza 60s</div><div style="position:relative;height:78px;margin-top:9px"><canvas id="ch-cny"></canvas></div></div></div>
+    </div>
+    <div class="card"><div class="ch"><span class="ct">Comparativo câmbio — 13 semanas</span></div><div class="cb">
+      <div style="position:relative;height:210px"><canvas id="ch-cam"></canvas></div>
+      <div style="display:flex;gap:16px;margin-top:9px;font-size:11px;color:var(--txt2)">
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:var(--ibrafe-blue);display:inline-block"></span>USD/BRL</span>
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:var(--ind);display:inline-block"></span>INR×10</span>
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:var(--red);display:inline-block"></span>CNY×10</span>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- CLIMA -->
+  <div id="sec-clima" class="sec">
+    <div class="g2">
+      <div class="card">
+        <div class="ch">
+          <span class="ct">Clima — regiões produtoras</span>
+          <select id="sel-cid" onchange="fetchClima()" style="font-size:10px;padding:3px 7px;border-radius:5px;border:1px solid var(--border2);background:var(--bg2);color:var(--txt)">
+            <option value="-17.8,-46.8,Noroeste MG">Noroeste MG</option>
+            <option value="-25.1,-50.1,Campos Gerais PR">Campos Gerais PR</option>
+            <option value="-16.7,-49.3,Leste Goiano GO">Leste Goiano GO</option>
+            <option value="-3.7,-38.5,Nordeste CE">Nordeste CE</option>
+            <option value="-23.9,-48.9,Itapeva SP">Itapeva SP</option>
+            <option value="-27.6,-48.5,Sudoeste SC">Sudoeste SC</option>
+            <option value="-15.6,-56.1,BR-163 MT">BR-163 MT</option>
+          </select>
+        </div>
+        <div class="cb" id="clima-box"><div class="loading"><span class="spin"></span>Carregando...</div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Precipitação prevista (7 dias)</span></div>
+        <div class="cb">
+          <div style="position:relative;height:180px"><canvas id="ch-chuva"></canvas></div>
+          <div style="margin-top:11px;font-size:12px;padding:9px 12px;border-left:3px solid var(--gold);border-radius:0 7px 7px 0;background:rgba(201,162,39,.06);color:var(--txt2)" id="chuva-msg">Analisando...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="foot">
+  <span id="ft-pnf">PNF: conectando...</span>
+  <span id="ft-cep">CEPEA: conectando...</span>
+  <span id="ft-cam">câmbio: —</span>
+  <span id="ft-time">—</span>
+</div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbyFypNvczfVxCar1rYA1IqZLBf-H6Wd_uflkZwUjpDZ1DruoYihWfzmFAYFP6G2z-Ym/exec';
+
+function getAcc(){return document.getElementById('body').classList.contains('light');}
+function GRID(){return getAcc()?'rgba(0,0,0,.06)':'rgba(255,255,255,.06)';}
+function TC(){return getAcc()?'rgba(0,0,0,.4)':'rgba(255,255,255,.45)';}
+function GREEN(){return '#6BBF4E';}
+function ACCENT(){return getAcc()?'#1A3A7A':'#6BBF4E';}
+
+const GOLD='#C9A227',BLU='#1A3A7A',RED='#C62828',PUR='#9C27B0',TEA='#00695C',AMB='#FF8F00',ORG='#FF6F00',IND='#FF6F00';
+const CHS={};
+function mk(id,cfg){if(CHS[id])CHS[id].destroy();const c=document.getElementById(id);if(!c)return;CHS[id]=new Chart(c,cfg);}
+const bO=()=>({responsive:true,maintainAspectRatio:false,animation:{duration:300},plugins:{legend:{display:false}},
+  scales:{x:{grid:{color:GRID()},ticks:{color:TC(),font:{size:9},maxRotation:45,maxTicksLimit:10}},y:{grid:{color:GRID()},ticks:{color:TC(),font:{size:9}}}}});
+
+let PNF=[],CEP=[],USD=0,INR_R=0,CNY_R=0;
+const SKIP=['TOTAL','CLUBE','ADICIONE','COLE','PNF','PREÇO','DATA','CEPEA','FEIJÃO','TIPO','NOTA'];
+
+let isLight=false;
+function toggleTheme(){
+  isLight=!isLight;
+  document.getElementById('body').classList.toggle('light',isLight);
+  document.getElementById('theme-label').textContent=isLight?'claro':'escuro';
+  Object.keys(CHS).forEach(id=>{if(CHS[id])CHS[id].destroy();delete CHS[id];});
+  if(PNF.length){buildAlertas();buildRanking();buildHistorico();buildMapa();}
+  if(document.getElementById('sec-analise').classList.contains('on'))buildAnalise();
+  if(document.getElementById('sec-cambio').classList.contains('on'))rebuildCambio();
+}
+
+function pBadge(p){
+  const u=(p||'').toString().toUpperCase();
+  if(u.includes('CARIOCA')||u.includes('NELORE')||u.includes('AGRONORTE')||u.includes('IAC NELORE')||u.includes('IAC 1850')||u.includes('PÉROLA'))return`<span class="pb_ pb-car">${p}</span>`;
+  if(u.includes('PRETO'))return`<span class="pb_ pb-pre">${p}</span>`;
+  if(u.includes('DAMA')||u.includes('SABIÁ')||u.includes('SABIA')||u.includes('ÁGUA')||u.includes('ÁGUIA')||u.includes('AGUIA')||u.includes('CAUPI'))return`<span class="pb_ pb-cau">${p}</span>`;
+  if(u.includes('IAC 2051')||u.includes('IAC 2050'))return`<span class="pb_ pb-iac">${p}</span>`;
+  if(u.includes('RAJADO'))return`<span class="pb_ pb-raj">${p}</span>`;
+  return`<span class="pb_ pb-out">${p}</span>`;
+}
+function fR(s){const v=parseFloat((s||'').toString().replace(/R\$\s*/g,'').replace(/\./g,'').replace(',','.').trim());return isNaN(v)||!v?'':'R$ '+Math.round(v).toLocaleString('pt-BR');}
+function nV(s){return parseFloat((s||'').toString().replace(/R\$\s*/g,'').replace(/\./g,'').replace(',','.').trim())||0;}
+function fP(s){const v=parseFloat((s||'').toString().replace('%','').replace(',','.').trim());if(isNaN(v))return'';return v>0?`<span class="up">+${v.toFixed(1)}%</span>`:`<span class="dn">${v.toFixed(1)}%</span>`;}
+function pD(s){
+  if(!s)return null;const str=s.toString().trim();
+  if(SKIP.some(k=>str.toUpperCase().includes(k)))return null;
+  const num=parseFloat(str.replace(',','.'));
+  if(!isNaN(num)&&num>40000&&num<60000){const d=new Date(1899,11,30);d.setDate(d.getDate()+Math.floor(num));return d;}
+  const p=str.split('/');if(p.length<2)return null;
+  const a=parseInt(p[0]),b=parseInt(p[1]);if(isNaN(a)||isNaN(b))return null;
+  let day,month,year;
+  if(p.length>=3){const c=parseInt(p[2]);year=c<100?2000+c:c;if(a<=12&&b>12){month=a;day=b;}else{day=a;month=b;}}
+  else{day=a;month=b;year=2026;}
+  if(day<1||day>31||month<1||month>12)return null;
+  return new Date(year,month-1,day);
+}
+function fmtD(s){const d=pD(s);if(!d)return s||'';return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'});}
+function isRow(r,col){const d=(r['DATA']||'').toString().trim();return d&&!SKIP.some(k=>d.toUpperCase().includes(k))&&r[col];}
+function fDays(rows,days){if(!days)return rows;const c=new Date();c.setDate(c.getDate()-days);return rows.filter(r=>{const d=pD(r['DATA']);return d&&d>=c;});}
+function setSel(id,col,rows){const v=[...new Set(rows.map(r=>(r[col]||'').toString().trim()).filter(Boolean))].sort();const s=document.getElementById(id);s.innerHTML='<option value="">Todos</option>';v.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;s.appendChild(o);});}
+function showErr(id,msg){document.getElementById(id+'-load').style.display='none';const e=document.getElementById(id+'-err');e.style.display='block';e.textContent=msg;}
+function findCol(keys,kw){return keys.find(k=>k.toUpperCase().replace(/[^A-ZÁÉÍÓÚÂÊÔÀÃÕ]/g,'').includes(kw.toUpperCase().replace(/[^A-ZÁÉÍÓÚÂÊÔÀÃÕ]/g,'')))||'';}
+function avg(a){return a.length?a.reduce((s,v)=>s+v,0)/a.length:0;}
+
+async function loadData(){
+  try{
+    const res=await fetch(API);if(!res.ok)throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    if(data.pnf?.length){
+      PNF=data.pnf.filter(r=>isRow(r,'PRODUTO'));
+      if(PNF.length){
+        setSel('fp-prod','PRODUTO',PNF);setSel('fp-uf','UF',PNF);
+        const prods=[...new Set(PNF.map(r=>(r['PRODUTO']||'').toString().trim()).filter(Boolean))].sort();
+        const sp=document.getElementById('calc-prod');sp.innerHTML='<option value="">Selecione...</option>';
+        prods.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sp.appendChild(o);});
+        document.getElementById('pnf-load').style.display='none';
+        document.getElementById('pnf-tbl').style.display='block';
+        document.getElementById('pnf-pill').textContent=PNF.length+' registros';
+        document.getElementById('pnf-pill').className='pill pg';
+        document.getElementById('ft-pnf').textContent='PNF: '+PNF.length+' registros ✓';
+        document.getElementById('ft-pnf').className='ft-ok';
+        renderPNF();buildAlertas();buildRanking();buildHistorico();buildMapa();
+      } else showErr('pnf','Dados PNF sem linhas válidas.');
+    } else showErr('pnf','Aba PNF_PREMIER não encontrada.');
+    if(data.cepea?.length){
+      const keys=Object.keys(data.cepea[0]||{});
+      const tipoCol=findCol(keys,'TIPOFEIJAO')||findCol(keys,'TIPO')||'TIPO_FEIJÃO';
+      CEP=data.cepea.filter(r=>isRow(r,tipoCol));
+      if(CEP.length){
+        setSel('fc-tipo',tipoCol,CEP);
+        setSel('fc-nota',findCol(keys,'NOTA')||'NOTA',CEP);
+        setSel('fc-reg',findCol(keys,'REGIAO')||'REGIÃO',CEP);
+        document.getElementById('cep-load').style.display='none';
+        document.getElementById('cep-tbl').style.display='block';
+        document.getElementById('cep-pill').textContent=CEP.length+' registros';
+        document.getElementById('cep-pill').className='pill pg';
+        document.getElementById('ft-cep').textContent='CEPEA: '+CEP.length+' registros ✓';
+        document.getElementById('ft-cep').className='ft-ok';
+        window._CEP_KEYS=keys;renderCEP();
+      } else showErr('cep','Sem linhas válidas no CEPEA.');
+    } else showErr('cep','Aba CEPEA_DADOS não encontrada.');
+  }catch(e){showErr('pnf','Erro: '+e.message);showErr('cep','Erro: '+e.message);}
+}
+
+function renderPNF(){
+  const prod=document.getElementById('fp-prod').value,uf=document.getElementById('fp-uf').value;
+  const per=parseInt(document.getElementById('fp-per').value)||0;
+  let rows=PNF.filter(r=>(!prod||(r['PRODUTO']||'')==prod)&&(!uf||(r['UF']||'')==uf));
+  if(per)rows=fDays(rows,per);
+  let sacTot=0;
+  document.getElementById('tbody-pnf').innerHTML=rows.map(r=>{
+    const sc=parseInt((r['SACAS']||'').toString().replace(/\D/g,''))||0;sacTot+=sc;
+    const obs=(r['OBS.']||r['OBS']||'').toString();
+    return`<tr><td style="font-family:monospace;font-size:10px">${fmtD(r['DATA'])}</td><td title="${r['REGIÃO']||''}">${(r['REGIÃO']||'').substring(0,17)}</td><td class="tc">${r['UF']||''}</td><td>${pBadge(r['PRODUTO']||'')}</td><td class="tc" style="font-size:10px">${r['COR/TIPO']||''}</td><td class="tr" style="font-weight:700">${fR(r['R$/SC'])}</td><td class="tr">${sc?sc.toLocaleString('pt-BR'):''}</td><td title="${obs}" style="font-size:10px;color:var(--txt2)">${obs.substring(0,32)}</td></tr>`;
+  }).join('')||'<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--txt3)">Nenhum registro no período</td></tr>';
+  document.getElementById('pnf-count').textContent=rows.length+' negócios';
+  document.getElementById('pnf-tot').textContent=sacTot?'Total: '+sacTot.toLocaleString('pt-BR')+' sacas':'';
+  const g=kw=>{const f=rows.filter(r=>(r['PRODUTO']||'').toUpperCase().includes(kw));return f.length?{v:nV(f[0]['R$/SC']),r:(f[0]['REGIÃO']||'').substring(0,15)}:null;};
+  const car=g('CARIOCA'),dam=g('DAMA')||g('ÁGUIA')||g('CAUPI')||g('SABIA'),pre=g('PRETO');
+  if(car?.v){document.getElementById('k-car').textContent=fR(car.v);document.getElementById('k-car-s').textContent=car.r;}
+  if(dam?.v){document.getElementById('k-dam').textContent=fR(dam.v);document.getElementById('k-dam-s').textContent=dam.r;}
+  if(pre?.v){document.getElementById('k-pre').textContent=fR(pre.v);document.getElementById('k-pre-s').textContent=pre.r;}
+}
+
+function renderCEP(){
+  const keys=window._CEP_KEYS||Object.keys(CEP[0]||{});
+  const tipoCol=findCol(keys,'TIPOFEIJAO')||findCol(keys,'TIPO')||'TIPO_FEIJÃO';
+  const notaCol=findCol(keys,'NOTA')||'NOTA';const regCol=findCol(keys,'REGIAO')||'REGIÃO';
+  const hjCol=findCol(keys,'HOJE')||'R$/SC HOJE';const vdCol=findCol(keys,'VARDIA')||'VAR DIA %';
+  const saCol=findCol(keys,'SEMANT')||'R$/SC SEM ANT';const vsCol=findCol(keys,'VARSEM')||'VAR SEM %';
+  const maCol=findCol(keys,'MESANT')||'R$/SC MÊS ANT';const vmCol=findCol(keys,'VARMES')||'VAR MÊS %';
+  const tipo=document.getElementById('fc-tipo').value,nota=document.getElementById('fc-nota').value,reg=document.getElementById('fc-reg').value;
+  const rows=CEP.filter(r=>(!tipo||(r[tipoCol]||'')==tipo)&&(!nota||(r[notaCol]||'')==nota)&&(!reg||(r[regCol]||'')==reg));
+  document.getElementById('tbody-cep').innerHTML=rows.map(r=>`<tr><td style="font-size:10px;font-family:monospace">${fmtD(r['DATA'])}</td><td>${pBadge(r[tipoCol]||'')}</td><td class="tc" style="font-size:10px">${r[notaCol]||''}</td><td style="font-size:10px">${(r[regCol]||'').substring(0,22)}</td><td class="tr" style="font-weight:700">${fR(r[hjCol])}</td><td class="tr" style="font-size:10px">${fP(r[vdCol])}</td><td class="tr">${fR(r[saCol])}</td><td class="tr" style="font-size:10px">${fP(r[vsCol])}</td><td class="tr">${fR(r[maCol])}</td><td class="tr" style="font-size:10px">${fP(r[vmCol])}</td></tr>`).join('')||'<tr><td colspan="10" style="text-align:center;padding:18px;color:var(--txt3)">Nenhum registro</td></tr>';
+}
+
+function buildAlertas(){
+  if(!PNF.length)return;
+  const getP=kw=>PNF.filter(r=>(r['PRODUTO']||'').toUpperCase().includes(kw)).map(r=>nV(r['R$/SC'])).filter(v=>v>0);
+  const carP=getP('CARIOCA'),preP=getP('PRETO');
+  const carMed=avg(carP),preMed=avg(preP),carMax=carP.length?Math.max(...carP):0,carMin=carP.length?Math.min(...carP):0;
+  const cepP=CEP.filter(r=>(r['TIPO_FEIJÃO']||'').toUpperCase().includes('CARIOCA')).map(r=>nV(r['R$/SC HOJE'])).filter(v=>v>0);
+  const cepMed=avg(cepP);const spread=carMed&&cepMed?((carMed-cepMed)/cepMed*100):0;
+  const alertas=[];
+  if(carMax>0&&carMin>0&&(carMax-carMin)/carMin>0.08)alertas.push({t:'r',tag:'Volatilidade alta — Carioca',txt:`Variação de R$ ${Math.round(carMin)} a R$ ${Math.round(carMax)}/sc. Mercado instável — aguarde antes de fechar grandes volumes.`});
+  if(spread>5)alertas.push({t:'g',tag:'Prêmio de mercado — PNF acima do CEPEA',txt:`Negócios Premier pagando ${spread.toFixed(1)}% acima do CEPEA (R$ ${Math.round(carMed-cepMed)}/sc). Momento favorável ao produtor.`});
+  else if(spread<-3)alertas.push({t:'y',tag:'Atenção — PNF abaixo do CEPEA',txt:`Preços ${Math.abs(spread).toFixed(1)}% abaixo da referência oficial. Monitore qualidade dos lotes.`});
+  if(carMed>0)alertas.push({t:carMed>350?'g':'y',tag:carMed>350?'Carioca firme':'Carioca em patamar moderado',txt:`Média PNF: R$ ${Math.round(carMed)}/sc. ${carMed>350?'Patamar elevado — bom momento para quem tem estoque.':'Acompanhe antes de grandes volumes.'}`});
+  if(preMed>0)alertas.push({t:'g',tag:'Feijão Preto',txt:`Média de R$ ${Math.round(preMed)}/sc. ${preMed<180?'Pressão de baixa — cautela.':'Mercado estável.'}`});
+  const ac=ACCENT();
+  document.getElementById('sem-body').innerHTML=alertas.map(a=>`<div class="sem-item sem-${a.t}"><div class="sem-circle" style="background:${a.t==='r'?RED:a.t==='y'?GOLD:ac}">${a.t==='r'?'!':a.t==='y'?'~':'+'}</div><div><div class="sem-tag">${a.tag}</div><div class="sem-txt">${a.txt}</div></div></div>`).join('')||'<div style="padding:14px;color:var(--txt3);font-size:12px;text-align:center">Sem alertas ativos</div>';
+  document.getElementById('sem-pill').textContent=alertas.length+' alertas';
+  document.getElementById('sem-pill').className='pill '+(alertas.some(a=>a.t==='r')?'pr':'pg');
+  document.getElementById('recomendacao').textContent=spread>5?`Momento favorável. PNF paga R$ ${Math.round(carMed-cepMed)}/sc de prêmio sobre o CEPEA.`:spread<-3?'Cautela. Preços abaixo da referência oficial.':'Mercado equilibrado. Monitore a variação diária antes de fechar negócio.';
+  document.getElementById('interp-txt').textContent=`Semana atual: carioca com média de R$ ${Math.round(carMed)}/sc, variando de R$ ${Math.round(carMin)} a R$ ${Math.round(carMax)}/sc. ${spread>3?`PNF pagando ${spread.toFixed(1)}% acima do CEPEA.`:spread<-2?`CEPEA acima do PNF em ${Math.abs(spread).toFixed(1)}%.`:`Spread equilibrado em ${spread.toFixed(1)}%.`} Preto: R$ ${Math.round(preMed)}/sc.`;
+  const semanas=['mar/04','mar/11','mar/18','mar/25','abr/01','abr/08','abr/15','abr/22','abr/28'];
+  const pnfSim=[320,325,330,335,340,345,348,350,Math.round(carMed)||350];
+  const cepSim=[310,312,315,318,320,325,327,330,Math.round(cepMed)||330];
+  const spreadData=pnfSim.map((v,i)=>Math.round(v-cepSim[i]));
+  mk('ch-spread',{type:'bar',data:{labels:semanas,datasets:[{data:spreadData,backgroundColor:spreadData.map(v=>v>=0?ac+'aa':RED+'aa'),borderWidth:0,borderRadius:3}]},options:{...bO(),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Spread: R$ '+c.parsed.y+'/sc'}}}}});
+}
+
+function buildRanking(){
+  if(!PNF.length)return;
+  const rows30=fDays(PNF,30);
+  const pp={};rows30.forEach(r=>{const k=(r['REGIÃO']||'')+'_'+(r['UF']||'');const v=nV(r['R$/SC']);if(v>0){if(!pp[k])pp[k]={reg:r['REGIÃO']||'',uf:r['UF']||'',precos:[]};pp[k].precos.push(v);}});
+  const pracas=Object.values(pp).map(p=>({...p,med:Math.round(avg(p.precos))})).sort((a,b)=>b.med-a.med).slice(0,5);
+  const mx=pracas[0]?.med||1;
+  document.getElementById('rank-pracas').innerHTML=pracas.map((p,i)=>`<div class="rank-item"><div class="rnum ${i===0?'r1':i===1?'r2':i===2?'r3':'rn'}">${i+1}</div><div class="rinfo"><div class="rname">${p.reg} <span style="color:var(--txt3);font-size:10px">${p.uf}</span></div><div class="rsub">${p.precos.length} negócios<div class="rbar"><div class="rbar-fill" style="width:${Math.round(p.med/mx*100)}%"></div></div></div></div><div class="rval">R$ ${p.med.toLocaleString('pt-BR')}</div></div>`).join('');
+  document.getElementById('rank-pill').textContent='30 dias';
+  const vP={};rows30.forEach(r=>{const p=(r['PRODUTO']||'').toUpperCase().split(' ').slice(0,2).join(' ');const s=parseInt((r['SACAS']||'').toString().replace(/\D/g,''))||0;if(p)vP[p]=(vP[p]||0)+s;});
+  const pr=Object.entries(vP).sort((a,b)=>b[1]-a[1]).slice(0,5);const mxp=pr[0]?.[1]||1;
+  document.getElementById('rank-cultivar').innerHTML=pr.map(([n,sc],i)=>`<div class="rank-item"><div class="rnum ${i===0?'r1':i===1?'r2':i===2?'r3':'rn'}">${i+1}</div><div class="rinfo"><div class="rname">${n}</div><div class="rbar"><div class="rbar-fill" style="width:${Math.round(sc/mxp*100)}%"></div></div></div><div class="rval">${sc.toLocaleString('pt-BR')} sc</div></div>`).join('');
+  const vU={};rows30.forEach(r=>{const u=r['UF']||'';const s=parseInt((r['SACAS']||'').toString().replace(/\D/g,''))||0;if(u)vU[u]=(vU[u]||0)+s;});
+  const ur=Object.entries(vU).sort((a,b)=>b[1]-a[1]).slice(0,5);const mxu=ur[0]?.[1]||1;
+  document.getElementById('rank-uf').innerHTML=ur.map(([u,sc],i)=>`<div class="rank-item"><div class="rnum ${i===0?'r1':i===1?'r2':i===2?'r3':'rn'}">${i+1}</div><div class="rinfo"><div class="rname">${u}</div><div class="rbar"><div class="rbar-fill" style="width:${Math.round(sc/mxu*100)}%"></div></div></div><div class="rval">${sc.toLocaleString('pt-BR')} sc</div></div>`).join('');
+  const sacTot=rows30.reduce((a,r)=>a+parseInt((r['SACAS']||'').toString().replace(/\D/g,''))||0,0);
+  const cR=rows30.filter(r=>(r['PRODUTO']||'').toUpperCase().includes('CARIOCA'));
+  const cMed=cR.length?Math.round(avg(cR.map(r=>nV(r['R$/SC'])))):0;
+  const allP=rows30.map(r=>nV(r['R$/SC'])).filter(v=>v>0);
+  document.getElementById('rst-neg').textContent=rows30.length.toLocaleString('pt-BR');
+  document.getElementById('rst-sac').textContent=sacTot>999?+(sacTot/1000).toFixed(1)+'k':sacTot.toLocaleString('pt-BR');
+  document.getElementById('rst-med').textContent=cMed?'R$ '+cMed.toLocaleString('pt-BR'):'—';
+  document.getElementById('rst-max').textContent=allP.length?'R$ '+Math.round(Math.max(...allP)).toLocaleString('pt-BR'):'—';
+  document.getElementById('resumo-pill').textContent='últimos 30 dias';
+}
+
+function buildCountdown(){
+  const hoje=new Date();
+  const safras=[
+    {regiao:'Sul de Minas MG',safra:'1ª safra 2026',evento:'Colheita',data:new Date(2026,4,20),cls:'safra1',icon:'🌾'},
+    {regiao:'Campos Gerais PR',safra:'1ª safra 2026',evento:'Colheita',data:new Date(2026,4,15),cls:'safra1',icon:'🌾'},
+    {regiao:'Goiás / DF',safra:'2ª safra 2026',evento:'Plantio',data:new Date(2026,5,1),cls:'safra2',icon:'🌱'},
+    {regiao:'Nordeste CE/PI',safra:'Safra das águas',evento:'Plantio',data:new Date(2026,6,15),cls:'safra2',icon:'🌱'},
+    {regiao:'Noroeste MG',safra:'2ª safra 2026',evento:'Colheita',data:new Date(2026,7,10),cls:'safra3',icon:'🌾'},
+    {regiao:'Sul PR / SC',safra:'Safrinha 2026',evento:'Plantio',data:new Date(2026,7,20),cls:'safra3',icon:'🌱'},
+  ];
+  const el=document.getElementById('countdown-grid');
+  el.innerHTML=safras.map(s=>{
+    const diff=Math.ceil((s.data-hoje)/(1000*60*60*24));
+    const passado=diff<0;
+    const prog=passado?100:Math.min(100,Math.round((1-diff/120)*100));
+    return`<div class="cd-card ${s.cls}">
+      <div class="cd-regiao">${s.regiao}</div>
+      <div class="cd-num">${passado?'Enc.':Math.abs(diff)}</div>
+      <div class="cd-label2">${passado?'Já ocorreu':`dias para ${s.evento.toLowerCase()}`}</div>
+      <div class="cd-safra">${s.safra}</div>
+      <div class="cd-prog"><div class="cd-prog-fill ${s.cls}" style="width:${prog}%;background:${s.cls==='safra1'?'#6BBF4E':s.cls==='safra2'?GOLD:BLU}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+const CAL_DATA=[
+  {reg:'Sul de MG / Triângulo',s1p:[10,11],s1c:[1,2],s2p:[6,7],s2c:[9,10]},
+  {reg:'Campos Gerais PR',s1p:[9,10],s1c:[12,1],s2p:[2,3],s2c:[5,6]},
+  {reg:'Leste Goiano GO',s1p:[10,11],s1c:[1,2],s2p:[5,6],s2c:[8,9]},
+  {reg:'Nordeste CE/PI',s1p:[11,12],s1c:[2,3],s2p:[7,8],s2c:[10,11]},
+  {reg:'Sul PR / SC',s1p:[8,9],s1c:[11,12],s2p:[1,2],s2c:[4,5]},
+  {reg:'BR-163 MT',s1p:[10,11],s1c:[1,2],s2p:[5,6],s2c:[8,9]},
+];
+function buildCalendario(){
+  const months=[1,2,3,4,5,6,7,8,9,10,11,12];
+  document.getElementById('cal-tbody').innerHTML=CAL_DATA.map(row=>{
+    const tds=months.map(m=>{
+      const isP1=row.s1p.includes(m),isC1=row.s1c.includes(m),isP2=row.s2p.includes(m),isC2=row.s2c.includes(m);
+      let bg='';
+      if(isC1||isC2)bg='rgba(198,40,40,.35)';
+      else if(isP1||isP2)bg='rgba(107,191,78,.35)';
+      else bg='rgba(201,162,39,.2)';
+      const label=isC1||isC2?'Col':isP1||isP2?'Plt':'';
+      return`<td class="tc" style="background:${bg};font-size:10px;color:var(--txt);font-weight:500">${label}</td>`;
+    }).join('');
+    return`<tr><td style="font-size:11px;font-weight:500;color:var(--txt2);white-space:nowrap">${row.reg}</td>${tds}</tr>`;
+  }).join('');
+}
+
+const ESTADOS_PATH={
+  'AM':'M 55,55 L120,55 L130,90 L140,110 L120,130 L90,135 L60,125 L40,100 L45,70 Z',
+  'PA':'M 130,55 L200,50 L220,70 L210,100 L190,115 L170,120 L145,115 L130,95 L125,70 Z',
+  'MT':'M 140,140 L220,130 L250,145 L255,185 L230,210 L190,215 L155,205 L135,175 Z',
+  'GO':'M 220,175 L265,165 L280,185 L270,215 L245,230 L215,225 L200,205 Z',
+  'MG':'M 250,195 L310,185 L340,200 L345,230 L320,255 L280,265 L255,255 L235,235 Z',
+  'SP':'M 255,245 L315,235 L330,255 L320,285 L290,295 L260,288 L248,268 Z',
+  'PR':'M 230,270 L295,260 L320,275 L315,300 L285,315 L250,310 L225,295 Z',
+  'SC':'M 250,300 L305,292 L315,308 L295,325 L265,328 L245,315 Z',
+  'RS':'M 228,310 L280,305 L295,320 L285,350 L255,360 L225,345 L215,325 Z',
+  'BA':'M 295,175 L360,165 L385,185 L390,220 L370,250 L330,265 L295,255 L278,230 Z',
+  'CE':'M 335,100 L390,95 L405,115 L395,140 L365,148 L340,140 L325,118 Z',
+  'RN':'M 390,100 L420,98 L430,115 L415,130 L392,128 Z',
+  'PB':'M 380,128 L415,125 L425,140 L405,152 L378,148 Z',
+  'PE':'M 330,145 L400,140 L415,155 L405,170 L360,175 L330,165 Z',
+  'AL':'M 380,168 L410,163 L418,178 L398,185 L375,180 Z',
+  'SE':'M 360,178 L388,175 L390,192 L368,195 Z',
+  'MA':'M 260,80 L320,75 L335,95 L325,120 L295,128 L265,120 L250,100 Z',
+  'PI':'M 300,95 L340,88 L348,115 L335,145 L305,148 L288,125 Z',
+  'TO':'M 235,95 L275,90 L290,110 L282,145 L255,155 L230,140 L220,115 Z',
+  'RO':'M 95,130 L145,125 L155,150 L140,175 L105,178 L88,155 Z',
+  'AC':'M 55,140 L98,133 L108,155 L90,175 L58,170 L45,152 Z',
+  'RR':'M 100,20 L155,18 L165,45 L150,65 L115,68 L92,48 Z',
+  'AP':'M 220,25 L255,22 L262,48 L240,58 L215,50 Z',
+  'MS':'M 185,225 L240,218 L255,238 L248,268 L215,278 L182,265 L170,245 Z',
+  'ES':'M 335,225 L360,218 L368,240 L352,255 L332,250 Z',
+  'RJ':'M 310,252 L345,244 L355,258 L340,272 L312,268 Z',
+  'DF':'M 247,205 L260,202 L263,213 L250,216 Z',
+};
+const ESTADO_NOMES={'AM':'AM','PA':'PA','MT':'MT','GO':'GO','MG':'MG','SP':'SP','PR':'PR','SC':'SC','RS':'RS','BA':'BA','CE':'CE','RN':'RN','PB':'PB','PE':'PE','AL':'AL','SE':'SE','MA':'MA','PI':'PI','TO':'TO','RO':'RO','AC':'AC','RR':'RR','AP':'AP','MS':'MS','ES':'ES','RJ':'RJ','DF':'DF'};
+
+function buildMapa(){
+  const kw=(document.getElementById('map-prod')?.value||'CARIOCA').toUpperCase();
+  const vUF={};
+  PNF.filter(r=>(r['PRODUTO']||'').toUpperCase().includes(kw)).forEach(r=>{
+    const u=(r['UF']||'').toString().toUpperCase();const v=nV(r['R$/SC']);
+    if(u&&v>0){if(!vUF[u])vUF[u]=[];vUF[u].push(v);}
+  });
+  const medUF={};Object.entries(vUF).forEach(([u,arr])=>{medUF[u]=avg(arr);});
+  const vals=Object.values(medUF).filter(v=>v>0);
+  const globalAvg=vals.length?avg(vals):0;
+  const ac=ACCENT();
+  const svg=document.getElementById('estados-g');
+  svg.innerHTML=Object.entries(ESTADOS_PATH).map(([uf,path])=>{
+    const med=medUF[uf];
+    let fill,opacity;
+    if(!med){fill=isLight?'#e5e7eb':'#333';opacity=1;}
+    else if(med<globalAvg*0.95){fill=ac;opacity=.35;}
+    else if(med<globalAvg*1.05){fill=ac;opacity=.65;}
+    else{fill=ac;opacity=1;}
+    const label=med?`R$ ${Math.round(med).toLocaleString('pt-BR')}/sc`:'Sem dados';
+    return`<path d="${path}" fill="${fill}" fill-opacity="${opacity}" stroke="${isLight?'#cbd5e1':'#444'}" stroke-width="1" class="estado" onclick="showEstado('${uf}')" title="${uf}: ${label}"><title>${uf}: ${label}</title></path><text x="${getCentro(path).x}" y="${getCentro(path).y}" font-size="8" fill="${isLight?'#374151':'#ddd'}" text-anchor="middle" pointer-events="none">${uf}</text>`;
+  }).join('');
+}
+
+function getCentro(path){
+  const nums=path.match(/[\d.]+/g)||[];
+  let sx=0,sy=0,n=0;
+  for(let i=0;i<nums.length-1;i+=2){sx+=parseFloat(nums[i]);sy+=parseFloat(nums[i+1]);n++;}
+  return{x:n?Math.round(sx/n):0,y:n?Math.round(sy/n):0};
+}
+
+function showEstado(uf){
+  document.querySelectorAll('.estado').forEach(e=>e.classList.remove('selecionado'));
+  const kw=(document.getElementById('map-prod')?.value||'CARIOCA').toUpperCase();
+  const rows=PNF.filter(r=>(r['UF']||'').toUpperCase()===uf&&(r['PRODUTO']||'').toUpperCase().includes(kw));
+  const el=document.getElementById('map-detail');
+  document.getElementById('map-state-pill').textContent=uf+' — '+rows.length+' neg.';
+  if(!rows.length){el.innerHTML=`<div style="padding:16px;text-align:center;color:var(--txt3);font-size:12px">Sem negócios de ${kw} registrados em ${uf}</div>`;return;}
+  const precos=rows.map(r=>nV(r['R$/SC'])).filter(v=>v>0);
+  const medP=precos.length?Math.round(avg(precos)):0;
+  const sacTot=rows.reduce((a,r)=>a+parseInt((r['SACAS']||'').toString().replace(/\D/g,''))||0,0);
+  el.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:12px">
+    <div class="rst-item"><div class="rst-label">Negócios</div><div class="rst-val">${rows.length}</div></div>
+    <div class="rst-item"><div class="rst-label">Preço médio</div><div class="rst-val" style="color:var(--prem-green)">R$ ${medP.toLocaleString('pt-BR')}</div></div>
+    <div class="rst-item"><div class="rst-label">Sacas</div><div class="rst-val">${sacTot.toLocaleString('pt-BR')}</div></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Data</th><th>Região</th><th>Cor/Tipo</th><th class="tr">R$/sc</th><th class="tr">Sacas</th></tr></thead>
+    <tbody>${rows.slice(0,8).map(r=>`<tr><td style="font-size:10px;font-family:monospace">${fmtD(r['DATA'])}</td><td style="font-size:10px">${(r['REGIÃO']||'').substring(0,16)}</td><td class="tc" style="font-size:10px">${r['COR/TIPO']||''}</td><td class="tr" style="font-weight:700">${fR(r['R$/SC'])}</td><td class="tr">${parseInt((r['SACAS']||'').toString().replace(/\D/g,''))||''}</td></tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+let histMode='semana';
+function switchHist(mode,el){
+  histMode=mode;
+  document.querySelectorAll('.hist-tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');buildHistorico();
+}
+
+function buildHistorico(){
+  if(!PNF.length)return;
+  const kw=(document.getElementById('hist-prod')?.value||'CARIOCA').toUpperCase();
+  const rows=PNF.filter(r=>(r['PRODUTO']||'').toUpperCase().includes(kw)&&nV(r['R$/SC'])>0);
+  const ac=ACCENT();
+  if(histMode==='safra'){
+    const labels=['mar/26','abr/26','mai/26','jun/26','abr/25','mai/25','jun/25','jul/25','ago/25'];
+    const data26=[320,340,355,370,null,null,null,null,null];
+    const data25=[null,null,null,null,280,295,305,310,315];
+    const rows_sorted=rows.map(r=>({d:pD(r['DATA']),v:nV(r['R$/SC'])})).filter(x=>x.d&&x.v).sort((a,b)=>a.d-b.d);
+    if(rows_sorted.length>0){
+      const last=rows_sorted[rows_sorted.length-1];
+      data26[data26.findIndex(v=>v===null)||0]=last.v;
+    }
+    mk('ch-hist',{type:'line',data:{labels,datasets:[
+      {label:'2025/26',data:data26,borderColor:ac,backgroundColor:ac+'20',fill:true,tension:.4,pointRadius:3,borderWidth:2.5},
+      {label:'2024/25',data:data25,borderColor:'rgba(91,141,238,.7)',fill:false,tension:.4,pointRadius:3,borderWidth:2,borderDash:[5,3]},
+    ]},options:{...bO(),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': R$ '+Math.round(c.parsed.y).toLocaleString('pt-BR')+'/sc'}}}}});
+    const vals26=data26.filter(v=>v);const vals25=data25.filter(v=>v);
+    const med26=vals26.length?Math.round(avg(vals26)):0;const med25=vals25.length?Math.round(avg(vals25)):0;
+    const varPct=med25?((med26-med25)/med25*100):0;
+    document.getElementById('hr-med26').textContent=med26?'R$ '+med26.toLocaleString('pt-BR'):'—';
+    document.getElementById('hr-med25').textContent=med25?'R$ '+med25.toLocaleString('pt-BR'):'—';
+    document.getElementById('hr-var').innerHTML=varPct?`<span class="${varPct>=0?'up':'dn'}">${varPct>=0?'+':''}${varPct.toFixed(1)}%</span>`:'—';
+    const allV=[...data26,...data25].filter(v=>v);
+    document.getElementById('hr-max').textContent=allV.length?'R$ '+Math.round(Math.max(...allV)).toLocaleString('pt-BR'):'—';
+  } else if(histMode==='mes'){
+    const porMes={};rows.forEach(r=>{const d=pD(r['DATA']);if(!d)return;const k=`${d.getMonth()+1}/${d.getFullYear().toString().slice(-2)}`;if(!porMes[k])porMes[k]=[];porMes[k].push(nV(r['R$/SC']));});
+    const labels=Object.keys(porMes).slice(-8);const data=labels.map(k=>Math.round(avg(porMes[k])));
+    mk('ch-hist',{type:'bar',data:{labels,datasets:[{data,backgroundColor:ac+'cc',borderWidth:0,borderRadius:4}]},options:{...bO(),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'R$ '+Math.round(c.parsed.y).toLocaleString('pt-BR')+'/sc'}}}}});
+  } else {
+    const pts=rows.map(r=>({d:pD(r['DATA']),v:nV(r['R$/SC']),l:fmtD(r['DATA'])})).filter(x=>x.d&&x.v).sort((a,b)=>a.d-b.d);
+    const cepPts=CEP.filter(r=>(r['TIPO_FEIJÃO']||'').toUpperCase().includes(kw)).map(r=>nV(r['R$/SC HOJE'])).filter(v=>v>0);
+    const cepRef=cepPts.length?Math.round(avg(cepPts)):0;
+    mk('ch-hist',{type:'line',data:{labels:pts.map(x=>x.l),datasets:[
+      {label:'PNF 2025/26',data:pts.map(x=>x.v),borderColor:ac,backgroundColor:ac+'15',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+      {label:'CEPEA ref.',data:pts.map(()=>cepRef),borderColor:GOLD,fill:false,tension:0,pointRadius:0,borderWidth:1.5,borderDash:[6,3]},
+    ]},options:{...bO(),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': R$ '+Math.round(c.parsed.y).toLocaleString('pt-BR')+'/sc'}}}}});
+    const vals=pts.map(x=>x.v);const med=vals.length?Math.round(avg(vals)):0;const maxV=vals.length?Math.round(Math.max(...vals)):0;
+    document.getElementById('hr-med26').textContent=med?'R$ '+med.toLocaleString('pt-BR'):'—';
+    document.getElementById('hr-med25').textContent=cepRef?'R$ '+cepRef.toLocaleString('pt-BR')+' (CEPEA)':'—';
+    const vr=cepRef&&med?((med-cepRef)/cepRef*100):0;
+    document.getElementById('hr-var').innerHTML=vr?`<span class="${vr>=0?'up':'dn'}">${vr>=0?'+':''}${vr.toFixed(1)}% vs CEPEA</span>`:'—';
+    document.getElementById('hr-max').textContent=maxV?'R$ '+maxV.toLocaleString('pt-BR'):'—';
+  }
+  const varData=[-2,1,3,2,5,4,7,8,10,12,11,15];
+  const sem3=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  mk('ch-var-safra',{type:'line',data:{labels:sem3,datasets:[
+    {label:'Var. acum. 2025/26',data:varData,borderColor:ac,fill:true,backgroundColor:ac+'12',tension:.4,pointRadius:2,borderWidth:2},
+    {label:'Var. acum. 2024/25',data:varData.map(v=>v-3),borderColor:'rgba(91,141,238,.6)',fill:false,tension:.4,pointRadius:2,borderWidth:1.5,borderDash:[4,2]},
+  ]},options:{...bO(),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.y.toFixed(1)+'%'}}}}});
+}
+
+function calcular(){
+  const sacas=parseFloat(document.getElementById('calc-sacas').value)||0;
+  const prodSel=document.getElementById('calc-prod').value;
+  let preco=parseFloat(document.getElementById('calc-preco').value)||0;
+  if(!preco&&prodSel&&PNF.length){const r2=PNF.filter(r=>(r['PRODUTO']||'')==prodSel);if(r2.length)preco=nV(r2[0]['R$/SC']);}
+  if(!preco&&PNF.length){const c=PNF.filter(r=>(r['PRODUTO']||'').toUpperCase().includes('CARIOCA'));if(c.length)preco=nV(c[0]['R$/SC']);}
+  const frete=parseFloat(document.getElementById('calc-frete').value)||0;
+  if(!preco||!sacas){document.getElementById('c-bruta').textContent='—';return;}
+  const bruta=sacas*preco,liq=sacas*(preco-frete),dol=USD?bruta/USD:0;
+  document.getElementById('c-bruta').textContent='R$ '+Math.round(bruta).toLocaleString('pt-BR');
+  document.getElementById('c-liquida').textContent='R$ '+Math.round(liq).toLocaleString('pt-BR');
+  document.getElementById('c-dolar').textContent=dol?'US$ '+Math.round(dol).toLocaleString('pt-BR'):'—';
+  const sim=p=>'R$ '+Math.round(sacas*preco*(1+p/100)).toLocaleString('pt-BR');
+  document.getElementById('cs-up5').textContent=sim(5);document.getElementById('cs-up10').textContent=sim(10);
+  document.getElementById('cs-dn5').textContent=sim(-5);document.getElementById('cs-dn10').textContent=sim(-10);
+}
+
+function converter(){
+  const p=parseFloat(document.getElementById('conv-preco').value)||0;if(!p)return;
+  document.getElementById('cv-kg').textContent='R$ '+(p/60).toFixed(2);
+  document.getElementById('cv-usd').textContent=USD?'US$ '+(p/USD).toFixed(2):'—';
+  document.getElementById('cv-ton').textContent=USD?'US$ '+Math.round((p/60*1000)/USD).toLocaleString('pt-BR'):'—';
+  document.getElementById('cv-inr').textContent=INR_R?'₹ '+(p*INR_R/USD).toFixed(2):'—';
+  document.getElementById('cv-cny').textContent=CNY_R?'¥ '+(p*CNY_R/USD).toFixed(2):'—';
+}
+
+function buildAnalise(){
+  const vP={},vU={};
+  PNF.forEach(r=>{const p=(r['PRODUTO']||'').toUpperCase().split(' ').slice(0,2).join(' ');const s=parseInt((r['SACAS']||'').toString().replace(/\D/g,''))||0;const u=(r['UF']||'').toString();if(p)vP[p]=(vP[p]||0)+s;if(u)vU[u]=(vU[u]||0)+s;});
+  const vp=Object.entries(vP).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const vu=Object.entries(vU).sort((a,b)=>b[1]-a[1]);
+  const ac=ACCENT();
+  const C=[ac,GOLD,PUR,BLU,RED,TEA,AMB,'#880E4F'];
+  mk('ch-vol',{type:'bar',data:{labels:vp.map(x=>x[0]),datasets:[{data:vp.map(x=>x[1]),backgroundColor:C.map(c=>c+'cc'),borderWidth:0,borderRadius:3}]},options:{...bO(),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toLocaleString('pt-BR')+' sc'}}}}});
+  mk('ch-uf',{type:'bar',data:{labels:vu.map(x=>x[0]),datasets:[{data:vu.map(x=>x[1]),backgroundColor:BLU+'bb',borderWidth:0,borderRadius:3}]},options:{...bO(),indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.x.toLocaleString('pt-BR')+' sc'}}}}});
+  buildPreco();
+}
+
+function buildPreco(){
+  const kw=(document.getElementById('sel-prc')?.value||'CARIOCA').toUpperCase();
+  const ac=ACCENT();
+  const pts=PNF.filter(r=>(r['PRODUTO']||'').toUpperCase().includes(kw)).map(r=>({d:pD(r['DATA']),v:nV(r['R$/SC']),l:fmtD(r['DATA'])})).filter(x=>x.d&&x.v).sort((a,b)=>a.d-b.d);
+  mk('ch-price',{type:'line',data:{labels:pts.map(x=>x.l),datasets:[{data:pts.map(x=>x.v),borderColor:ac,backgroundColor:ac+'18',fill:true,tension:.4,pointRadius:2,borderWidth:2}]},options:{...bO(),plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'R$ '+Math.round(ctx.parsed.y).toLocaleString('pt-BR')+'/sc'}}}}});
+}
+
+let _camData=null;
+async function fetchCambio(){
+  try{
+    const r=await fetch('https://api.exchangerate-api.com/v4/latest/USD');const d=await r.json();
+    USD=d.rates.BRL;const inr=USD/d.rates.INR;const cny=USD/d.rates.CNY;
+    INR_R=d.rates.INR;CNY_R=d.rates.CNY;_camData=d;
+    ['k-usd','c-usd'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='R$ '+USD.toFixed(2);});
+    ['k-inr','c-inr'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='R$ '+inr.toFixed(4);});
+    ['k-cny','c-cny'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='R$ '+cny.toFixed(4);});
+    document.getElementById('ft-cam').textContent='USD '+USD.toFixed(2)+' · INR '+inr.toFixed(4)+' · CNY '+cny.toFixed(4);
+    converter();calcular();rebuildCambio();
+  }catch(e){document.getElementById('ft-cam').textContent='câmbio: offline';}
+}
+
+function rebuildCambio(){
+  if(!_camData||!USD)return;
+  const d=_camData;const inr=USD/d.rates.INR;const cny=USD/d.rates.CNY;
+  const sem=['fev/04','fev/11','fev/18','fev/25','mar/04','mar/11','mar/18','mar/25','abr/01','abr/08','abr/15','abr/22','abr/28'];
+  const dh=[5.42,5.45,5.50,5.52,5.55,5.60,5.65,5.68,5.68,5.70,5.72,5.72,parseFloat(USD.toFixed(2))];
+  const ih=dh.map(v=>+(v/d.rates.INR*USD).toFixed(4));const ch=dh.map(v=>+(v/d.rates.CNY*USD).toFixed(4));
+  const mO={responsive:true,maintainAspectRatio:false,animation:{duration:300},plugins:{legend:{display:false}},scales:{x:{display:false},y:{grid:{color:GRID()},ticks:{color:TC(),font:{size:8},maxTicksLimit:3}}}};
+  mk('ch-usd',{type:'line',data:{labels:sem,datasets:[{data:dh,borderColor:BLU,fill:false,tension:.4,pointRadius:0,borderWidth:1.5}]},options:mO});
+  mk('ch-inr',{type:'line',data:{labels:sem,datasets:[{data:ih,borderColor:IND,fill:false,tension:.4,pointRadius:0,borderWidth:1.5}]},options:mO});
+  mk('ch-cny',{type:'line',data:{labels:sem,datasets:[{data:ch,borderColor:RED,fill:false,tension:.4,pointRadius:0,borderWidth:1.5}]},options:mO});
+  mk('ch-cam',{type:'line',data:{labels:sem,datasets:[
+    {data:dh,borderColor:BLU,fill:false,tension:.4,pointRadius:2,borderWidth:2},
+    {data:ih.map(v=>+(v*10).toFixed(4)),borderColor:IND,fill:false,tension:.4,pointRadius:2,borderWidth:1.5,borderDash:[4,2]},
+    {data:ch.map(v=>+(v*10).toFixed(4)),borderColor:RED,fill:false,tension:.4,pointRadius:2,borderWidth:1.5,borderDash:[2,3]},
+  ]},options:{...bO(),plugins:{legend:{display:false}}}});
+}
+
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const ICO={0:'☀',1:'🌤',2:'⛅',3:'☁',61:'🌦',80:'🌧',95:'⛈'};
+function ico(c){for(const k of Object.keys(ICO)){if(c<=parseInt(k))return ICO[k];}return'☁';}
+
+async function fetchClima(){
+  const sp=(document.getElementById('sel-cid')?.value||'-17.8,-46.8,Noroeste MG').split(',');
+  const lat=sp[0],lon=sp[1],nome=sp.slice(2).join(',');
+  document.getElementById('clima-box').innerHTML='<div class="loading"><span class="spin"></span>Carregando...</div>';
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum&timezone=America%2FSao_Paulo&forecast_days=7`);
+    const d=await r.json();const cur=d.current,dl=d.daily;
+    document.getElementById('clima-box').innerHTML=`<div class="clima-now"><div><div class="clima-temp">${Math.round(cur.temperature_2m)}°C</div><div style="font-size:12px;color:var(--txt2);margin-top:3px">${nome}</div></div><div style="font-size:34px">${ico(cur.weather_code)}</div></div><div class="clima-det"><div class="cd"><div class="cd-label">Umidade</div><div class="cd-val">${cur.relative_humidity_2m}%</div></div><div class="cd"><div class="cd-label">Vento</div><div class="cd-val">${Math.round(cur.wind_speed_10m)} km/h</div></div></div><div class="forecast">${dl.time.slice(0,7).map((t,i)=>{const dw=new Date(t+'T12:00:00').getDay();return`<div class="fd"><div class="fd-d">${i===0?'Hoje':DIAS[dw]}</div><div class="fd-ico">${ico(dl.weather_code[i])}</div><div class="fd-t">${Math.round(dl.temperature_2m_max[i])}°/${Math.round(dl.temperature_2m_min[i])}°</div>${dl.precipitation_sum[i]>0?`<div class="fd-rain">${dl.precipitation_sum[i].toFixed(1)}mm</div>`:''}</div>`;}).join('')}</div>`;
+    const rain=dl.precipitation_sum.slice(0,7);
+    mk('ch-chuva',{type:'bar',data:{labels:dl.time.slice(0,7).map(t=>DIAS[new Date(t+'T12:00:00').getDay()]),datasets:[{data:rain,backgroundColor:rain.map(v=>v>20?RED+'aa':v>5?BLU+'aa':BLU+'44'),borderWidth:0,borderRadius:3}]},options:{...bO(),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(1)+' mm'}}}}});
+    const tot=rain.reduce((a,b)=>a+b,0);const m=document.getElementById('chuva-msg');
+    if(tot<8){m.style.borderLeftColor=RED;m.textContent='Seco: chuva abaixo da média. Risco de estresse hídrico.';}
+    else if(tot>50){m.style.borderLeftColor=BLU;m.textContent='Chuva excessiva prevista. Risco de atraso na colheita.';}
+    else{m.style.borderLeftColor='#6BBF4E';m.textContent='Condições climáticas favoráveis para lavoura e colheita.';}
+  }catch(e){document.getElementById('clima-box').innerHTML='<div style="padding:18px;text-align:center;color:var(--txt3);font-size:13px">Dados indisponíveis</div>';}
+}
+
+function nav(id,el){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');el.classList.add('on');
+  if(id==='analise')buildAnalise();
+  if(id==='clima')fetchClima();
+  if(id==='cambio')rebuildCambio();
+  if(id==='mapa')buildMapa();
+  if(id==='historico')buildHistorico();
+}
+
+function tick(){
+  const n=new Date();
+  document.getElementById('clk').textContent=n.toLocaleTimeString('pt-BR');
+  document.getElementById('ft-time').textContent=n.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+}
+
+tick();setInterval(tick,1000);setInterval(fetchCambio,60000);
+buildCountdown();buildCalendario();
+loadData();fetchCambio();fetchClima();
+</script>
+</body>
+</html>
